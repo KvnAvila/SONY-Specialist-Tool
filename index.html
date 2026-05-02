@@ -1,0 +1,555 @@
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:#f5f5f5;color:#1a1a1a}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+
+.app{max-width:980px;margin:0 auto;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 4px 24px rgba(0,0,0,.06)}
+
+/* Header */
+.header{background:#000;color:#fff;padding:1.5rem 1.75rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.brand{display:flex;flex-direction:column}
+.sony-wordmark{font-size:24px;font-weight:600;letter-spacing:.14em;color:#fff;line-height:1}
+.header-sub{font-size:11px;color:#999;letter-spacing:.08em;margin-top:6px;text-transform:uppercase}
+.price-status{font-size:11px;text-align:right;line-height:1.5;letter-spacing:.04em}
+.price-status.loading{color:#ff9800}
+.price-status.live{color:#4caf50}
+.price-status.fallback{color:#888}
+.spinner{display:inline-block;width:10px;height:10px;border:2px solid #444;border-top-color:#ff9800;border-radius:50%;animation:spin .7s linear infinite;margin-right:6px;vertical-align:middle}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* Tabs */
+.tabs{display:flex;background:#fafafa;border-bottom:1px solid #e8e8e8}
+.tab{flex:1;padding:14px 16px;background:none;border:none;font-size:13px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:#888;cursor:pointer;position:relative;transition:color .15s;font-family:inherit}
+.tab:hover{color:#1a1a1a}
+.tab.active{color:#000}
+.tab.active::after{content:"";position:absolute;bottom:-1px;left:0;right:0;height:2px;background:#000}
+
+/* Body */
+.body{padding:1.5rem 1.75rem 2rem}
+
+.section-label{font-size:11px;font-weight:600;letter-spacing:.12em;color:#666;text-transform:uppercase;margin-bottom:10px;margin-top:1.5rem;display:flex;align-items:center;gap:8px}
+.section-label:first-child{margin-top:0}
+.section-label .count{background:#000;color:#fff;font-size:10px;padding:1px 6px;border-radius:10px;font-weight:600;letter-spacing:.04em}
+
+/* Inputs */
+.s-input{height:40px;width:100%;padding:0 12px;border:1px solid #d8d8d8;border-radius:6px;background:#fff;color:#1a1a1a;font-size:14px;font-family:inherit;transition:border-color .15s,box-shadow .15s}
+.s-input:focus{outline:none;border-color:#000;box-shadow:0 0 0 3px rgba(0,0,0,.05)}
+.s-select{height:40px;width:100%;padding:0 10px;border:1px solid #d8d8d8;border-radius:6px;background:#fff;color:#1a1a1a;font-size:13px;cursor:pointer;font-family:inherit;appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'><path fill='%23666' d='M6 8L2 4h8z'/></svg>");background-repeat:no-repeat;background-position:right 10px center;padding-right:30px}
+.s-select:focus{outline:none;border-color:#000;box-shadow:0 0 0 3px rgba(0,0,0,.05)}
+.price-wrap{position:relative}
+.price-sym{position:absolute;left:11px;top:50%;transform:translateY(-50%);font-size:14px;color:#888;pointer-events:none;font-weight:500}
+.s-input.price{padding-left:22px;text-align:right;font-variant-numeric:tabular-nums}
+
+/* Cart items */
+.col-heads{display:grid;grid-template-columns:1fr 160px 40px;gap:10px;margin-bottom:6px;padding:0 2px}
+.col-head{font-size:10px;color:#888;letter-spacing:.08em;text-transform:uppercase;font-weight:600}
+.col-head:nth-child(2){text-align:right}
+.item-block{background:#fafafa;border:1px solid #eee;border-radius:8px;padding:12px;margin-bottom:8px;transition:border-color .15s}
+.item-block:hover{border-color:#ddd}
+.item-top{display:grid;grid-template-columns:auto 1fr 40px;gap:10px;align-items:center;margin-bottom:8px}
+.item-bottom{display:grid;grid-template-columns:1fr 160px;gap:10px;align-items:center}
+.cat-icon{width:32px;height:32px;border-radius:6px;background:#fff;border:1px solid #e8e8e8;display:flex;align-items:center;justify-content:center;font-size:14px}
+.cat-icon.tv{background:#1a1a1a;color:#fff;border-color:#1a1a1a}
+.cat-icon.bar{background:#2d3a4f;color:#fff;border-color:#2d3a4f}
+.cat-icon.acc{background:#666;color:#fff;border-color:#666}
+.remove-btn{width:40px;height:40px;border:1px solid #d8d8d8;border-radius:6px;background:#fff;color:#888;cursor:pointer;font-size:18px;display:flex;align-items:center;justify-content:center;transition:all .15s;font-family:inherit}
+.remove-btn:hover{background:#000;color:#fff;border-color:#000}
+.remove-btn:disabled{opacity:.3;cursor:default}
+.remove-btn:disabled:hover{background:#fff;color:#888;border-color:#d8d8d8}
+.add-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:8px}
+.add-btn{height:40px;border:1px dashed #c8c8c8;border-radius:6px;background:#fff;color:#666;font-size:12px;font-weight:500;cursor:pointer;font-family:inherit;letter-spacing:.04em;text-transform:uppercase;transition:all .15s;display:flex;align-items:center;justify-content:center;gap:4px}
+.add-btn:hover{border-color:#000;border-style:solid;color:#000;background:#fafafa}
+
+/* Down payment */
+.down-row{display:grid;grid-template-columns:1fr 180px;gap:14px;align-items:center}
+.down-label{font-size:14px;color:#1a1a1a;font-weight:500}
+.down-sub{font-size:12px;color:#888;margin-top:2px}
+
+.divider{height:1px;background:#eee;margin:1.5rem 0}
+
+/* Summary */
+.summary{background:#fafafa;border-radius:8px;padding:14px 16px}
+.summary-row{display:flex;justify-content:space-between;align-items:baseline;padding:5px 0}
+.summary-key{font-size:13px;color:#666}
+.summary-val{font-size:14px;font-weight:500;color:#1a1a1a;font-variant-numeric:tabular-nums}
+.summary-divider{border-top:1px solid #e0e0e0;margin-top:6px;padding-top:10px}
+.summary-divider .summary-key{font-weight:600;color:#1a1a1a;font-size:14px}
+.summary-divider .summary-val{font-size:17px;font-weight:600}
+
+.bundle-note{background:#e8f5e9;color:#2e7d32;font-size:12px;padding:8px 12px;border-radius:6px;margin-top:10px;display:flex;align-items:center;gap:8px}
+.bundle-note::before{content:"✓";font-weight:700}
+
+/* Plans */
+.plans{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:1.5rem}
+.plan{border:1px solid #e0e0e0;border-radius:10px;padding:1.25rem;background:#fff;position:relative;transition:transform .15s,box-shadow .15s}
+.plan.featured{border:2px solid #000;box-shadow:0 4px 12px rgba(0,0,0,.06)}
+.plan-tag{font-size:9px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#fff;background:#000;display:inline-block;padding:3px 9px;border-radius:3px;margin-bottom:12px}
+.plan-tag.alt{background:#888}
+.plan-months{font-size:12px;color:#666;margin-bottom:6px;font-weight:500}
+.plan-mo{font-size:34px;font-weight:600;color:#1a1a1a;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.plan-mo span{font-size:15px;font-weight:400;color:#888}
+.plan-detail{font-size:12px;color:#666;margin-top:8px}
+.plan-note{font-size:11px;color:#888;margin-top:14px;border-top:1px solid #eee;padding-top:11px;line-height:1.5}
+.zero-badge{display:inline-block;background:#e8f5e9;color:#2e7d32;font-size:9px;padding:2px 7px;border-radius:3px;font-weight:700;margin-left:6px;vertical-align:middle;letter-spacing:.06em}
+
+/* Compare tab */
+.compare-controls{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:1.5rem}
+.compare-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;overflow-x:auto}
+.cmp-card{border:1px solid #e0e0e0;border-radius:10px;background:#fff;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.cmp-card.empty{border-style:dashed;background:#fafafa;align-items:center;justify-content:center;min-height:300px;color:#aaa;font-size:12px;text-transform:uppercase;letter-spacing:.08em}
+.cmp-header{padding:14px;background:#000;color:#fff}
+.cmp-best{font-size:9px;letter-spacing:.12em;text-transform:uppercase;background:rgba(255,255,255,.15);display:inline-block;padding:2px 7px;border-radius:3px;margin-bottom:8px;font-weight:600}
+.cmp-name{font-size:15px;font-weight:600;line-height:1.3}
+.cmp-price{font-size:20px;font-weight:600;margin-top:6px;font-variant-numeric:tabular-nums}
+.cmp-price-old{font-size:11px;color:#999;text-decoration:line-through;margin-left:6px}
+.cmp-specs{padding:4px 14px}
+.cmp-spec{display:flex;flex-direction:column;padding:9px 0;border-bottom:1px solid #f0f0f0;font-size:12px}
+.cmp-spec:last-child{border-bottom:none}
+.cmp-spec-key{font-size:10px;color:#888;text-transform:uppercase;letter-spacing:.06em;font-weight:600;margin-bottom:3px}
+.cmp-spec-val{color:#1a1a1a;font-weight:500;line-height:1.35}
+.cmp-finance{padding:12px 14px;background:#fafafa;border-top:1px solid #eee}
+.cmp-fin-label{font-size:9px;color:#888;text-transform:uppercase;letter-spacing:.08em;font-weight:600;margin-bottom:6px}
+.cmp-fin-row{display:flex;justify-content:space-between;font-size:12px;padding:2px 0;font-variant-numeric:tabular-nums}
+.cmp-fin-row .mo{font-weight:600;color:#1a1a1a}
+
+@media (max-width:760px){
+  .compare-grid{grid-template-columns:1fr;gap:10px}
+  .compare-controls{grid-template-columns:1fr}
+  .plans{grid-template-columns:1fr}
+  .add-row{grid-template-columns:1fr}
+  .body{padding:1.25rem 1.25rem 1.5rem}
+  .header{padding:1.25rem}
+}
+</style>
+
+<div class="app">
+  <h2 class="sr-only">Sony BRAVIA financing calculator and comparison tool</h2>
+
+  <div class="header">
+    <div class="brand">
+      <div class="sony-wordmark">SONY</div>
+      <div class="header-sub">BRAVIA Sales Tool · 0% APR Financing</div>
+    </div>
+    <div class="price-status loading" id="price-status"><span class="spinner" id="spinner"></span>Fetching live prices…</div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" id="tab-calc" onclick="switchTab('calc')">Calculator</button>
+    <button class="tab" id="tab-cmp" onclick="switchTab('cmp')">Compare TVs</button>
+  </div>
+
+  <!-- CALCULATOR TAB -->
+  <div class="body" id="view-calc">
+    <div class="section-label">Cart items <span class="count" id="cart-count">0</span></div>
+    <div class="col-heads">
+      <span class="col-head">Model preset</span>
+      <span class="col-head">Price</span>
+      <span></span>
+    </div>
+    <div id="items-container"></div>
+    <div class="add-row">
+      <button class="add-btn" onclick="addItem('tv')">+ Add TV</button>
+      <button class="add-btn" onclick="addItem('bar')">+ Add Soundbar</button>
+      <button class="add-btn" onclick="addItem('acc')">+ Custom</button>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="section-label" style="margin-top:0">Down payment</div>
+    <div class="down-row">
+      <div>
+        <div class="down-label">Initial payment</div>
+        <div class="down-sub">Reduces the financed amount</div>
+      </div>
+      <div class="price-wrap">
+        <span class="price-sym">$</span>
+        <input class="s-input price" type="number" id="down" min="0" step="1" value="0" oninput="calc()">
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="summary">
+      <div class="summary-row"><span class="summary-key">Cart total</span><span class="summary-val" id="m-total">$0.00</span></div>
+      <div class="summary-row"><span class="summary-key">Down payment</span><span class="summary-val" id="m-down">− $0.00</span></div>
+      <div class="summary-row summary-divider"><span class="summary-key">Amount financed</span><span class="summary-val" id="m-financed">$0.00</span></div>
+      <div class="bundle-note" id="bundle-note" style="display:none">Bundle: TV + Sony Soundbar in cart</div>
+    </div>
+
+    <div class="plans">
+      <div class="plan featured">
+        <div class="plan-tag">Most popular</div>
+        <div class="plan-months">12 months<span class="zero-badge">0% APR</span></div>
+        <div class="plan-mo" id="mo12">$0<span>/mo</span></div>
+        <div class="plan-detail" id="sub12">12 equal payments</div>
+        <div class="plan-note">Pay in full within 12 months and no interest is charged.</div>
+      </div>
+      <div class="plan">
+        <div class="plan-tag alt">Lower monthly</div>
+        <div class="plan-months">24 months<span class="zero-badge">0% APR</span></div>
+        <div class="plan-mo" id="mo24">$0<span>/mo</span></div>
+        <div class="plan-detail" id="sub24">24 equal payments</div>
+        <div class="plan-note">Pay in full within 24 months and no interest is charged.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- COMPARE TAB -->
+  <div class="body" id="view-cmp" style="display:none">
+    <div class="section-label">Select up to 3 TVs to compare</div>
+    <div class="compare-controls" id="compare-controls"></div>
+    <div class="compare-grid" id="compare-grid"></div>
+  </div>
+</div>
+
+<script>
+// ============= TV DATA WITH SPECS =============
+const TV_FALLBACK = [
+  {group:"BRAVIA 2 II (2025) — LED 4K",items:[
+    {label:'43"',name:'BRAVIA 2 II 43"',price:399.99,specs:{panel:'LED LCD',backlight:'Direct LED',processor:'X1',refresh:'60Hz',hdr:'HDR10, HLG',gaming:'ALLM',audio:'X-Balanced Speaker, 20W',smart:'Google TV',best:'Bedroom value'}},
+    {label:'50"',name:'BRAVIA 2 II 50"',price:499.99,specs:{panel:'LED LCD',backlight:'Direct LED',processor:'X1',refresh:'60Hz',hdr:'HDR10, HLG',gaming:'ALLM',audio:'X-Balanced Speaker, 20W',smart:'Google TV',best:'Bedroom value'}},
+    {label:'55"',name:'BRAVIA 2 II 55"',price:569.99,specs:{panel:'LED LCD',backlight:'Direct LED',processor:'X1',refresh:'60Hz',hdr:'HDR10, HLG',gaming:'ALLM',audio:'X-Balanced Speaker, 20W',smart:'Google TV',best:'Entry-level pick'}},
+    {label:'65"',name:'BRAVIA 2 II 65"',price:669.99,specs:{panel:'LED LCD',backlight:'Direct LED',processor:'X1',refresh:'60Hz',hdr:'HDR10, HLG',gaming:'ALLM',audio:'X-Balanced Speaker, 20W',smart:'Google TV',best:'Big screen on a budget'}},
+    {label:'75"',name:'BRAVIA 2 II 75"',price:869.99,specs:{panel:'LED LCD',backlight:'Direct LED',processor:'X1',refresh:'60Hz',hdr:'HDR10, HLG',gaming:'ALLM',audio:'X-Balanced Speaker, 20W',smart:'Google TV',best:'Big screen on a budget'}},
+  ]},
+  {group:"BRAVIA 3 II (2026) — LED 4K",items:[
+    {label:'43"',name:'BRAVIA 3 II 43"',price:599.99,specs:{panel:'LED LCD',backlight:'Direct LED',processor:'XR Processor',refresh:'Native 120Hz',hdr:'HDR10, HLG, Dolby Vision',gaming:'HDMI 2.1, 4K/120, VRR, ALLM',audio:'X-Balanced Speakers, Dolby Atmos, DTS:X',smart:'Google TV with Gemini',best:'Step-up entry'}},
+    {label:'50"',name:'BRAVIA 3 II 50"',price:699.99,specs:{panel:'LED LCD',backlight:'Direct LED',processor:'XR Processor',refresh:'Native 120Hz',hdr:'HDR10, HLG, Dolby Vision',gaming:'HDMI 2.1, 4K/120, VRR, ALLM',audio:'X-Balanced Speakers, Dolby Atmos, DTS:X',smart:'Google TV with Gemini',best:'Step-up entry'}},
+    {label:'55"',name:'BRAVIA 3 II 55"',price:799.99,specs:{panel:'LED LCD',backlight:'Direct LED',processor:'XR Processor',refresh:'Native 120Hz',hdr:'HDR10, HLG, Dolby Vision',gaming:'HDMI 2.1, 4K/120, VRR, ALLM',audio:'X-Balanced Speakers, Dolby Atmos, DTS:X',smart:'Google TV with Gemini',best:'Best living-room value'}},
+    {label:'65"',name:'BRAVIA 3 II 65"',price:899.99,specs:{panel:'LED LCD',backlight:'Direct LED',processor:'XR Processor',refresh:'Native 120Hz',hdr:'HDR10, HLG, Dolby Vision',gaming:'HDMI 2.1, 4K/120, VRR, ALLM',audio:'X-Balanced Speakers, Dolby Atmos, DTS:X',smart:'Google TV with Gemini',best:'Anti-Glare Screen included'}},
+    {label:'75"',name:'BRAVIA 3 II 75"',price:1199.99,specs:{panel:'LED LCD',backlight:'Direct LED',processor:'XR Processor',refresh:'Native 120Hz',hdr:'HDR10, HLG, Dolby Vision',gaming:'HDMI 2.1, 4K/120, VRR, ALLM',audio:'X-Balanced Speakers, Dolby Atmos, DTS:X',smart:'Google TV with Gemini',best:'Anti-Glare Screen included'}},
+    {label:'85"',name:'BRAVIA 3 II 85"',price:1599.99,specs:{panel:'LED LCD',backlight:'Direct LED',processor:'XR Processor',refresh:'Native 120Hz',hdr:'HDR10, HLG, Dolby Vision',gaming:'HDMI 2.1, 4K/120, VRR, ALLM',audio:'X-Balanced Speakers, Dolby Atmos, DTS:X',smart:'Google TV with Gemini',best:'Big screen value'}},
+    {label:'100"',name:'BRAVIA 3 II 100"',price:4999.99,specs:{panel:'LED LCD',backlight:'Direct LED',processor:'XR Processor',refresh:'Native 120Hz',hdr:'HDR10, HLG, Dolby Vision',gaming:'HDMI 2.1, 4K/120, VRR, ALLM',audio:'X-Balanced Speakers, Dolby Atmos, DTS:X',smart:'Google TV with Gemini',best:'Theater-room scale'}},
+  ]},
+  {group:"BRAVIA 5 (2025) — Mini LED 4K",items:[
+    {label:'55"',name:'BRAVIA 5 55"',price:1149.99,specs:{panel:'LED LCD',backlight:'Mini LED',processor:'XR Processor',refresh:'120Hz',hdr:'HDR10, HLG, Dolby Vision',gaming:'HDMI 2.1, VRR, ALLM, 4K/120',audio:'Acoustic Multi-Audio, 20W',smart:'Google TV',best:'Best value Mini LED'}},
+    {label:'65"',name:'BRAVIA 5 65"',price:1099.99,specs:{panel:'LED LCD',backlight:'Mini LED',processor:'XR Processor',refresh:'120Hz',hdr:'HDR10, HLG, Dolby Vision',gaming:'HDMI 2.1, VRR, ALLM, 4K/120',audio:'Acoustic Multi-Audio, 20W',smart:'Google TV',best:'Best value Mini LED'}},
+    {label:'75"',name:'BRAVIA 5 75"',price:1499.99,specs:{panel:'LED LCD',backlight:'Mini LED',processor:'XR Processor',refresh:'120Hz',hdr:'HDR10, HLG, Dolby Vision',gaming:'HDMI 2.1, VRR, ALLM, 4K/120',audio:'Acoustic Multi-Audio, 20W',smart:'Google TV',best:'Bright room champ'}},
+    {label:'85"',name:'BRAVIA 5 85"',price:1799.99,specs:{panel:'LED LCD',backlight:'Mini LED',processor:'XR Processor',refresh:'120Hz',hdr:'HDR10, HLG, Dolby Vision',gaming:'HDMI 2.1, VRR, ALLM, 4K/120',audio:'Acoustic Multi-Audio, 20W',smart:'Google TV',best:'Bright room champ'}},
+    {label:'98"',name:'BRAVIA 5 98"',price:3999.99,specs:{panel:'LED LCD',backlight:'Mini LED',processor:'XR Processor',refresh:'120Hz',hdr:'HDR10, HLG, Dolby Vision',gaming:'HDMI 2.1, VRR, ALLM, 4K/120',audio:'Acoustic Multi-Audio, 20W',smart:'Google TV',best:'Theater-room scale'}},
+  ]},
+  {group:"BRAVIA 7 (2024) — Mini LED QLED 4K",items:[
+    {label:'55"',name:'BRAVIA 7 55"',price:1299.99,specs:{panel:'LED LCD QLED',backlight:'Mini LED',processor:'XR Processor',refresh:'120Hz',hdr:'HDR10, HLG, Dolby Vision',gaming:'HDMI 2.1 (×2), VRR, ALLM, 4K/120',audio:'Acoustic Multi-Audio+, 30W',smart:'Google TV',best:'Premium picture'}},
+    {label:'65"',name:'BRAVIA 7 65"',price:1599.99,specs:{panel:'LED LCD QLED',backlight:'Mini LED',processor:'XR Processor',refresh:'120Hz',hdr:'HDR10, HLG, Dolby Vision',gaming:'HDMI 2.1 (×2), VRR, ALLM, 4K/120',audio:'Acoustic Multi-Audio+, 30W',smart:'Google TV',best:'Premium picture'}},
+    {label:'75"',name:'BRAVIA 7 75"',price:1999.99,specs:{panel:'LED LCD QLED',backlight:'Mini LED',processor:'XR Processor',refresh:'120Hz',hdr:'HDR10, HLG, Dolby Vision',gaming:'HDMI 2.1 (×2), VRR, ALLM, 4K/120',audio:'Acoustic Multi-Audio+, 30W',smart:'Google TV',best:'Premium picture'}},
+    {label:'85"',name:'BRAVIA 7 85"',price:2499.99,specs:{panel:'LED LCD QLED',backlight:'Mini LED',processor:'XR Processor',refresh:'120Hz',hdr:'HDR10, HLG, Dolby Vision',gaming:'HDMI 2.1 (×2), VRR, ALLM, 4K/120',audio:'Acoustic Multi-Audio+, 30W',smart:'Google TV',best:'Big premium picture'}},
+  ]},
+  {group:"BRAVIA 9 (2024) — Mini LED QLED 4K",items:[
+    {label:'65"',name:'BRAVIA 9 65"',price:2499.99,specs:{panel:'LED LCD QLED',backlight:'Mini LED (high density)',processor:'XR Processor',refresh:'120Hz',hdr:'HDR10, HLG, Dolby Vision',gaming:'HDMI 2.1 (×2), VRR, ALLM, 4K/120',audio:'Beam Tweeter + X-Balanced, 70W',smart:'Google TV',best:'Brightest LCD flagship'}},
+    {label:'75"',name:'BRAVIA 9 75"',price:3499.99,specs:{panel:'LED LCD QLED',backlight:'Mini LED (high density)',processor:'XR Processor',refresh:'120Hz',hdr:'HDR10, HLG, Dolby Vision',gaming:'HDMI 2.1 (×2), VRR, ALLM, 4K/120',audio:'Beam Tweeter + X-Balanced, 70W',smart:'Google TV',best:'Brightest LCD flagship'}},
+    {label:'85"',name:'BRAVIA 9 85"',price:3999.99,specs:{panel:'LED LCD QLED',backlight:'Mini LED (high density)',processor:'XR Processor',refresh:'120Hz',hdr:'HDR10, HLG, Dolby Vision',gaming:'HDMI 2.1 (×2), VRR, ALLM, 4K/120',audio:'Beam Tweeter + X-Balanced, 70W',smart:'Google TV',best:'Brightest LCD flagship'}},
+  ]},
+  {group:"X90L (2023) — LED 4K",items:[
+    {label:'55"',name:'X90L 55"',price:899.99,specs:{panel:'LED LCD',backlight:'Full Array LED',processor:'XR Processor',refresh:'120Hz',hdr:'HDR10, HLG, Dolby Vision',gaming:'HDMI 2.1 (×2), VRR, ALLM, 4K/120',audio:'Acoustic Multi-Audio, 20W',smart:'Google TV',best:'Last-gen value'}},
+    {label:'65"',name:'X90L 65"',price:849.99,specs:{panel:'LED LCD',backlight:'Full Array LED',processor:'XR Processor',refresh:'120Hz',hdr:'HDR10, HLG, Dolby Vision',gaming:'HDMI 2.1 (×2), VRR, ALLM, 4K/120',audio:'Acoustic Multi-Audio, 20W',smart:'Google TV',best:'Last-gen value'}},
+    {label:'75"',name:'X90L 75"',price:999.99,specs:{panel:'LED LCD',backlight:'Full Array LED',processor:'XR Processor',refresh:'120Hz',hdr:'HDR10, HLG, Dolby Vision',gaming:'HDMI 2.1 (×2), VRR, ALLM, 4K/120',audio:'Acoustic Multi-Audio, 20W',smart:'Google TV',best:'Last-gen value'}},
+    {label:'85"',name:'X90L 85"',price:1299.99,specs:{panel:'LED LCD',backlight:'Full Array LED',processor:'XR Processor',refresh:'120Hz',hdr:'HDR10, HLG, Dolby Vision',gaming:'HDMI 2.1 (×2), VRR, ALLM, 4K/120',audio:'Acoustic Multi-Audio, 20W',smart:'Google TV',best:'Last-gen value'}},
+    {label:'98"',name:'X90L 98"',price:3409.99,specs:{panel:'LED LCD',backlight:'Full Array LED',processor:'XR Processor',refresh:'120Hz',hdr:'HDR10, HLG, Dolby Vision',gaming:'HDMI 2.1 (×2), VRR, ALLM, 4K/120',audio:'Acoustic Multi-Audio, 20W',smart:'Google TV',best:'Massive screen value'}},
+  ]},
+  {group:"BRAVIA 8 (2024) — OLED 4K",items:[
+    {label:'55"',name:'BRAVIA 8 55"',price:1399.99,specs:{panel:'OLED',backlight:'Self-emissive',processor:'XR Processor',refresh:'120Hz',hdr:'HDR10, HLG, Dolby Vision',gaming:'HDMI 2.1 (×2), VRR, ALLM, 4K/120',audio:'Acoustic Surface Audio+, 50W',smart:'Google TV',best:'OLED for movies'}},
+    {label:'65"',name:'BRAVIA 8 65"',price:1599.99,specs:{panel:'OLED',backlight:'Self-emissive',processor:'XR Processor',refresh:'120Hz',hdr:'HDR10, HLG, Dolby Vision',gaming:'HDMI 2.1 (×2), VRR, ALLM, 4K/120',audio:'Acoustic Surface Audio+, 50W',smart:'Google TV',best:'OLED for movies'}},
+    {label:'77"',name:'BRAVIA 8 77"',price:2199.99,specs:{panel:'OLED',backlight:'Self-emissive',processor:'XR Processor',refresh:'120Hz',hdr:'HDR10, HLG, Dolby Vision',gaming:'HDMI 2.1 (×2), VRR, ALLM, 4K/120',audio:'Acoustic Surface Audio+, 50W',smart:'Google TV',best:'Big OLED'}},
+  ]},
+  {group:"BRAVIA 8 II (2025) — QD-OLED 4K",items:[
+    {label:'55"',name:'BRAVIA 8 II 55"',price:2399.99,specs:{panel:'QD-OLED',backlight:'Self-emissive',processor:'XR Processor',refresh:'120Hz',hdr:'HDR10, HLG, Dolby Vision',gaming:'HDMI 2.1 (×2), VRR, ALLM, 4K/120',audio:'Acoustic Surface Audio+, 50W',smart:'Google TV',best:'Best for movies'}},
+    {label:'65"',name:'BRAVIA 8 II 65"',price:2699.99,specs:{panel:'QD-OLED',backlight:'Self-emissive',processor:'XR Processor',refresh:'120Hz',hdr:'HDR10, HLG, Dolby Vision',gaming:'HDMI 2.1 (×2), VRR, ALLM, 4K/120',audio:'Acoustic Surface Audio+, 50W',smart:'Google TV',best:'Best for movies'}},
+  ]},
+  {group:"XR8B / BRAVIA 8B — OLED 4K",items:[
+    {label:'55"',name:'XR8B 55"',price:999.99,specs:{panel:'OLED',backlight:'Self-emissive',processor:'XR Processor',refresh:'120Hz',hdr:'HDR10, HLG, Dolby Vision',gaming:'HDMI 2.1 (×2), VRR, ALLM, 4K/120',audio:'Acoustic Surface Audio+, 50W',smart:'Google TV',best:'OLED value'}},
+    {label:'65"',name:'XR8B 65"',price:1399.99,specs:{panel:'OLED',backlight:'Self-emissive',processor:'XR Processor',refresh:'120Hz',hdr:'HDR10, HLG, Dolby Vision',gaming:'HDMI 2.1 (×2), VRR, ALLM, 4K/120',audio:'Acoustic Surface Audio+, 50W',smart:'Google TV',best:'OLED value'}},
+    {label:'77"',name:'XR8B 77"',price:2099.99,specs:{panel:'OLED',backlight:'Self-emissive',processor:'XR Processor',refresh:'120Hz',hdr:'HDR10, HLG, Dolby Vision',gaming:'HDMI 2.1 (×2), VRR, ALLM, 4K/120',audio:'Acoustic Surface Audio+, 50W',smart:'Google TV',best:'Big OLED value'}},
+  ]},
+  {group:"A90K (2022) — OLED 4K",items:[
+    {label:'42"',name:'A90K 42"',price:999.99,specs:{panel:'OLED',backlight:'Self-emissive',processor:'XR Processor',refresh:'120Hz',hdr:'HDR10, HLG, Dolby Vision',gaming:'HDMI 2.1 (×2), VRR, ALLM, 4K/120',audio:'Acoustic Surface Audio+, 25W',smart:'Google TV',best:'Best gaming OLED'}},
+    {label:'48"',name:'A90K 48"',price:1299.99,specs:{panel:'OLED',backlight:'Self-emissive',processor:'XR Processor',refresh:'120Hz',hdr:'HDR10, HLG, Dolby Vision',gaming:'HDMI 2.1 (×2), VRR, ALLM, 4K/120',audio:'Acoustic Surface Audio+, 25W',smart:'Google TV',best:'Best gaming OLED'}},
+  ]},
+  {group:"A95L (2023) — QD-OLED 4K",items:[
+    {label:'55"',name:'A95L 55"',price:1599.99,specs:{panel:'QD-OLED',backlight:'Self-emissive',processor:'XR Processor',refresh:'120Hz',hdr:'HDR10, HLG, Dolby Vision',gaming:'HDMI 2.1 (×2), VRR, ALLM, 4K/120',audio:'Acoustic Surface Audio+, 60W',smart:'Google TV',best:'Reference picture'}},
+    {label:'65"',name:'A95L 65"',price:1999.99,specs:{panel:'QD-OLED',backlight:'Self-emissive',processor:'XR Processor',refresh:'120Hz',hdr:'HDR10, HLG, Dolby Vision',gaming:'HDMI 2.1 (×2), VRR, ALLM, 4K/120',audio:'Acoustic Surface Audio+, 60W',smart:'Google TV',best:'Reference picture'}},
+    {label:'77"',name:'A95L 77"',price:2999.99,specs:{panel:'QD-OLED',backlight:'Self-emissive',processor:'XR Processor',refresh:'120Hz',hdr:'HDR10, HLG, Dolby Vision',gaming:'HDMI 2.1 (×2), VRR, ALLM, 4K/120',audio:'Acoustic Surface Audio+, 60W',smart:'Google TV',best:'Big reference OLED'}},
+  ]},
+];
+
+// ============= SOUNDBAR DATA =============
+const SOUNDBAR_FALLBACK = [
+  {group:"Premium Theater Systems",items:[
+    {label:'Bravia Theater Quad',name:'Bravia Theater Quad (HT-A9M2)',price:2499.99},
+    {label:'HT-A9 7.1.4ch',name:'HT-A9 Home Theater System',price:1799.99},
+  ]},
+  {group:"Soundbars — Premium",items:[
+    {label:'Bravia Theater Bar 9',name:'Bravia Theater Bar 9 (HT-A9000)',price:1399.99},
+    {label:'Bravia Theater Bar 8',name:'Bravia Theater Bar 8 (HT-A8000)',price:999.99},
+    {label:'HT-A7000 7.1.2ch',name:'HT-A7000 Soundbar',price:999.99},
+  ]},
+  {group:"Soundbars — Mid-Range",items:[
+    {label:'HT-A5000 5.1.2ch',name:'HT-A5000 Soundbar',price:699.99},
+    {label:'HT-A3000 3.1ch',name:'HT-A3000 Soundbar',price:499.99},
+    {label:'HT-S2000 3.1ch',name:'HT-S2000 Soundbar',price:399.99},
+  ]},
+  {group:"Soundbars — Entry",items:[
+    {label:'HT-S400 2.1ch',name:'HT-S400 Soundbar',price:249.99},
+    {label:'HT-SF150 2.0ch',name:'HT-SF150 Soundbar',price:129.99},
+    {label:'HT-S100F 2.0ch',name:'HT-S100F Soundbar',price:99.99},
+  ]},
+  {group:"Add-ons (Subs & Rears)",items:[
+    {label:'SA-SW5 Sub',name:'SA-SW5 Wireless Sub',price:699.99},
+    {label:'SA-SW3 Sub',name:'SA-SW3 Wireless Sub',price:399.99},
+    {label:'SA-RS5 Rears',name:'SA-RS5 Wireless Rear Speakers',price:599.99},
+    {label:'SA-RS3S Rears',name:'SA-RS3S Wireless Rear Speakers',price:349.99},
+  ]},
+];
+
+let TV_MODELS=JSON.parse(JSON.stringify(TV_FALLBACK));
+let BAR_MODELS=JSON.parse(JSON.stringify(SOUNDBAR_FALLBACK));
+let items=[{name:'',price:'',preset:'',cat:'tv'}];
+let cmpSelections=['','',''];
+
+function fmt(n){return '$'+(n||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}
+function fmtRound(n){return '$'+Math.round(n||0).toLocaleString('en-US')}
+
+// Flatten TVs for comparison lookup
+function getAllTVs(){
+  const all=[];
+  TV_MODELS.forEach(g=>g.items.forEach(m=>all.push({...m,group:g.group})));
+  return all;
+}
+
+// ============= TAB SWITCHING =============
+function switchTab(t){
+  document.getElementById('tab-calc').classList.toggle('active',t==='calc');
+  document.getElementById('tab-cmp').classList.toggle('active',t==='cmp');
+  document.getElementById('view-calc').style.display=t==='calc'?'':'none';
+  document.getElementById('view-cmp').style.display=t==='cmp'?'':'none';
+  if(t==='cmp')renderCompare();
+}
+
+// ============= CALCULATOR =============
+function buildSelectOptions(cat){
+  const src=cat==='bar'?BAR_MODELS:cat==='tv'?TV_MODELS:[];
+  let html='<option value="">— Select a model —</option>';
+  src.forEach(grp=>{
+    html+=`<optgroup label="${escapeHtml(grp.group)}">`;
+    grp.items.forEach(m=>{
+      html+=`<option value="${escapeHtml(m.name)}" data-price="${m.price}">${escapeHtml(m.label)} — ${fmt(m.price)}</option>`;
+    });
+    html+='</optgroup>';
+  });
+  html+='<optgroup label="─────────"><option value="custom">Custom / Other</option></optgroup>';
+  return html;
+}
+
+function onSelect(i,sel){
+  const opt=sel.options[sel.selectedIndex];
+  const cat=items[i].cat;
+  if(!opt.value){items[i]={name:'',price:'',preset:'',cat};render();return;}
+  if(opt.value==='custom'){items[i]={name:'',price:'',preset:'custom',cat};render();return;}
+  items[i]={name:opt.value,price:parseFloat(opt.dataset.price)||0,preset:opt.value,cat};
+  render();
+}
+
+function catIcon(cat){
+  if(cat==='tv')return '<div class="cat-icon tv" title="TV">▭</div>';
+  if(cat==='bar')return '<div class="cat-icon bar" title="Soundbar">━</div>';
+  return '<div class="cat-icon acc" title="Custom">+</div>';
+}
+
+function escapeHtml(s){return (s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+
+function render(){
+  const c=document.getElementById('items-container');
+  c.innerHTML='';
+  items.forEach((item,i)=>{
+    const locked=item.preset&&item.preset!=='custom';
+    const opts=buildSelectOptions(item.cat);
+    const placeholder=item.cat==='tv'?'Custom TV name':item.cat==='bar'?'Custom soundbar name':'Item name (e.g., HDMI cable, mount)';
+    const b=document.createElement('div');
+    b.className='item-block';
+    const showSelect=item.cat!=='acc';
+    b.innerHTML=`
+      <div class="item-top">
+        ${catIcon(item.cat)}
+        ${showSelect?`<select class="s-select" onchange="onSelect(${i},this)">${opts.replace(`value="${item.preset}"`,`value="${item.preset}" selected`)}</select>`:`<input class="s-input" type="text" placeholder="${placeholder}" value="${escapeHtml(item.name)}" oninput="items[${i}].name=this.value">`}
+        <button class="remove-btn" onclick="removeItem(${i})" ${items.length===1?'disabled':''} aria-label="Remove">&#215;</button>
+      </div>
+      ${showSelect?`<div class="item-bottom">
+        <input class="s-input" type="text" placeholder="${placeholder}" value="${escapeHtml(item.name)}" oninput="items[${i}].name=this.value" ${locked?'style="opacity:.45;pointer-events:none"':''}>
+        <div class="price-wrap">
+          <span class="price-sym">$</span>
+          <input class="s-input price" type="number" min="0" step="1" value="${item.price||''}" placeholder="0" oninput="items[${i}].price=this.value;calc()" ${locked?'style="opacity:.45;pointer-events:none"':''}>
+        </div>
+      </div>`:`<div class="item-bottom" style="grid-template-columns:1fr 160px">
+        <div></div>
+        <div class="price-wrap">
+          <span class="price-sym">$</span>
+          <input class="s-input price" type="number" min="0" step="1" value="${item.price||''}" placeholder="0" oninput="items[${i}].price=this.value;calc()">
+        </div>
+      </div>`}`;
+    c.appendChild(b);
+  });
+  document.getElementById('cart-count').textContent=items.length;
+  calc();
+}
+
+function addItem(cat){items.push({name:'',price:'',preset:'',cat:cat||'tv'});render()}
+function removeItem(i){if(items.length===1)return;items.splice(i,1);render()}
+
+function calc(){
+  const total=items.reduce((s,it)=>s+(parseFloat(it.price)||0),0);
+  const down=Math.max(0,Math.min(total,parseFloat(document.getElementById('down').value)||0));
+  const fin=Math.max(0,total-down);
+  document.getElementById('m-total').textContent=fmt(total);
+  document.getElementById('m-down').textContent='− '+fmt(down);
+  document.getElementById('m-financed').textContent=fmt(fin);
+  document.getElementById('mo12').innerHTML=fmt(fin/12)+'<span>/mo</span>';
+  document.getElementById('mo24').innerHTML=fmt(fin/24)+'<span>/mo</span>';
+  document.getElementById('sub12').textContent='12 equal payments · '+fmt(fin)+' total';
+  document.getElementById('sub24').textContent='24 equal payments · '+fmt(fin)+' total';
+
+  const hasTV=items.some(i=>i.cat==='tv'&&parseFloat(i.price)>0);
+  const hasBar=items.some(i=>i.cat==='bar'&&parseFloat(i.price)>0);
+  document.getElementById('bundle-note').style.display=(hasTV&&hasBar)?'flex':'none';
+}
+
+// ============= COMPARE =============
+function buildCompareSelectOptions(){
+  let html='<option value="">— Select TV —</option>';
+  TV_MODELS.forEach(grp=>{
+    html+=`<optgroup label="${escapeHtml(grp.group)}">`;
+    grp.items.forEach(m=>{
+      html+=`<option value="${escapeHtml(m.name)}">${escapeHtml(m.label)} — ${fmt(m.price)}</option>`;
+    });
+    html+='</optgroup>';
+  });
+  return html;
+}
+
+function onCmpSelect(i,sel){cmpSelections[i]=sel.value;renderCompare()}
+
+function renderCompare(){
+  const ctrls=document.getElementById('compare-controls');
+  const opts=buildCompareSelectOptions();
+  ctrls.innerHTML='';
+  for(let i=0;i<3;i++){
+    const sel=document.createElement('select');
+    sel.className='s-select';
+    sel.innerHTML=opts;
+    sel.value=cmpSelections[i]||'';
+    sel.onchange=function(){onCmpSelect(i,this)};
+    ctrls.appendChild(sel);
+  }
+
+  const grid=document.getElementById('compare-grid');
+  grid.innerHTML='';
+  const all=getAllTVs();
+  for(let i=0;i<3;i++){
+    const tv=all.find(t=>t.name===cmpSelections[i]);
+    const card=document.createElement('div');
+    if(!tv){
+      card.className='cmp-card empty';
+      card.innerHTML=`Slot ${i+1}<br>Select a TV above`;
+      grid.appendChild(card);
+      continue;
+    }
+    card.className='cmp-card';
+    const s=tv.specs||{};
+    const mo12=tv.price/12, mo24=tv.price/24;
+    card.innerHTML=`
+      <div class="cmp-header">
+        ${s.best?`<div class="cmp-best">${escapeHtml(s.best)}</div>`:''}
+        <div class="cmp-name">${escapeHtml(tv.name)}</div>
+        <div class="cmp-price">${fmt(tv.price)}</div>
+      </div>
+      <div class="cmp-specs">
+        <div class="cmp-spec"><div class="cmp-spec-key">Panel</div><div class="cmp-spec-val">${escapeHtml(s.panel||'—')}</div></div>
+        <div class="cmp-spec"><div class="cmp-spec-key">Backlight</div><div class="cmp-spec-val">${escapeHtml(s.backlight||'—')}</div></div>
+        <div class="cmp-spec"><div class="cmp-spec-key">Processor</div><div class="cmp-spec-val">${escapeHtml(s.processor||'—')}</div></div>
+        <div class="cmp-spec"><div class="cmp-spec-key">Refresh Rate</div><div class="cmp-spec-val">${escapeHtml(s.refresh||'—')}</div></div>
+        <div class="cmp-spec"><div class="cmp-spec-key">HDR</div><div class="cmp-spec-val">${escapeHtml(s.hdr||'—')}</div></div>
+        <div class="cmp-spec"><div class="cmp-spec-key">Gaming</div><div class="cmp-spec-val">${escapeHtml(s.gaming||'—')}</div></div>
+        <div class="cmp-spec"><div class="cmp-spec-key">Audio</div><div class="cmp-spec-val">${escapeHtml(s.audio||'—')}</div></div>
+        <div class="cmp-spec"><div class="cmp-spec-key">Smart Platform</div><div class="cmp-spec-val">${escapeHtml(s.smart||'—')}</div></div>
+      </div>
+      <div class="cmp-finance">
+        <div class="cmp-fin-label">0% APR Financing</div>
+        <div class="cmp-fin-row"><span>12 mo</span><span class="mo">${fmt(mo12)}/mo</span></div>
+        <div class="cmp-fin-row"><span>24 mo</span><span class="mo">${fmt(mo24)}/mo</span></div>
+      </div>`;
+    grid.appendChild(card);
+  }
+}
+
+// ============= LIVE PRICE FETCH =============
+async function fetchLivePrices(){
+  const prompt=`You must look up CURRENT prices from BestBuy.com directly. Use web search with queries like "site:bestbuy.com Sony BRAVIA 3 II 65" to retrieve the live price for each model from Best Buy product pages. Do NOT use Amazon, Sony.com, retailer aggregators, or any source other than bestbuy.com. If a model is not listed on Best Buy, omit it.
+
+Return ONLY a valid JSON object, no markdown, no explanation, no commentary. Format:
+{"tvs":[{"group":"BRAVIA 2 II (2025) — LED 4K","items":[{"label":"43\\"","name":"BRAVIA 2 II 43\\"","price":399.99}]}],"bars":[{"group":"Soundbars — Premium","items":[{"label":"Bravia Theater Bar 9","name":"Bravia Theater Bar 9 (HT-A9000)","price":1399.99}]}]}
+
+The "price" field MUST be the current Best Buy price (sale price if on sale, otherwise regular price), as a number with no currency symbol.
+
+TVs to look up on bestbuy.com:
+- BRAVIA 2 II (2025) 43/50/55/65/75in — model prefix K-XXS20M2
+- BRAVIA 3 II (2026) 43/50/55/65/75/85/100in — model prefix K-XXXR30M2
+- BRAVIA 5 (2025) 55/65/75/85/98in — model prefix K-XXXR50
+- BRAVIA 7 (2024) 55/65/75/85in — model prefix K-XXXR70
+- BRAVIA 9 (2024) 65/75/85in — model prefix K-XXXR90
+- X90L (2023) 55/65/75/85/98in — model prefix XR-XX X90L
+- BRAVIA 8 (2024) 55/65/77in — model prefix K-XXXR80
+- BRAVIA 8 II (2025) 55/65in — model prefix K-XXXR80M2
+- XR8B 55/65/77in — model prefix K-XXXR8B
+- A90K (2022) 42/48in
+- A95L (2023) 55/65/77in — model prefix XR-XX A95L
+
+Soundbars to look up on bestbuy.com:
+- Bravia Theater Quad (HT-A9M2), HT-A9, Bravia Theater Bar 9 (HT-A9000), Bravia Theater Bar 8 (HT-A8000), HT-A7000, HT-A5000, HT-A3000, HT-S2000, HT-S400, HT-SF150, HT-S100F, SA-SW5, SA-SW3, SA-RS5, SA-RS3S
+
+Return ONLY the JSON object with prices fetched from bestbuy.com.`;
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:4000,
+        tools:[{type:'web_search_20250305',name:'web_search',allowed_domains:['bestbuy.com','www.bestbuy.com']}],
+        messages:[{role:'user',content:prompt}]
+      })
+    });
+    const data=await res.json();
+    const raw=data.content.filter(b=>b.type==='text').map(b=>b.text).join('');
+    const parsed=JSON.parse(raw.replace(/```json|```/g,'').trim());
+    if(parsed.tvs&&Array.isArray(parsed.tvs)&&parsed.tvs.length>0){
+      // Merge live prices but preserve fallback specs
+      parsed.tvs.forEach(grp=>{
+        grp.items.forEach(m=>{
+          for(const fg of TV_FALLBACK){
+            const fm=fg.items.find(x=>x.name===m.name);
+            if(fm){m.specs=fm.specs;break}
+          }
+        });
+      });
+      TV_MODELS=parsed.tvs;
+    }
+    if(parsed.bars&&Array.isArray(parsed.bars)&&parsed.bars.length>0){
+      BAR_MODELS=parsed.bars;
+    }
+    const ts=new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+    const el=document.getElementById('price-status');
+    document.getElementById('spinner').style.display='none';
+    el.className='price-status live';
+    el.textContent=`✓ Live prices · ${ts}`;
+    render();
+    if(document.getElementById('view-cmp').style.display!=='none')renderCompare();
+  } catch(e){
+    document.getElementById('spinner').style.display='none';
+    const el=document.getElementById('price-status');
+    el.className='price-status fallback';
+    el.textContent='Prices as of May 2026';
+    render();
+  }
+}
+
+render();
+fetchLivePrices();
+</script>
